@@ -11,7 +11,7 @@ web turns up that Yellowtail lacks and the shortlist keeps is filed to the share
 run, with no card (step 7), so the catalog grows with every search anyone makes and the next run
 finds it in Yellowtail. It is the firm only, with existing tags and a profile note that starts
 `Auto-filed by /find-investors, unreviewed`: the desk's queue for checking them later. People,
-new tags, retagging and everything else still wait for the user's reply and the command it hands to,
+missing tags, retagging and everything else still wait for the user's reply and the command it hands to,
 which shows its own cards.
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` first. Scoring is `${CLAUDE_PLUGIN_ROOT}/references/fit-scoring.md`; light
@@ -153,7 +153,7 @@ For each firm found: `search_companies` with `q`, `domain` (and `linkedinUrl` if
   look-alikes as weak too: shown, but not blocking the card.)
 - No match → **new**. Light research: the firm's site (thesis, stages, team, portfolio) and one
   dated deal or fund close. Enough to score and to tag (step 7 files it); the full profile, the
-  contact search for its people and any new tag it needs are `/investors research`'s job. Keep what you
+  contact search for its people and any missing tag to ask the team for are `/investors research`'s job. Keep what you
   read (website, LinkedIn page, team page, with URLs) for the profile note and so `/investors research`
   doesn't repeat it.
 

@@ -118,15 +118,12 @@ evidence; a pattern email at a firm where no address is published; a person line
 line; `leads_rounds: false` for a firm that didn't say; the card filed without `workspaceId`; a
 `domain_search` run on every firm in a list "to be safe" (it spends quota).
 
-If the site says "we back climate robotics" and there is no such industry tag: the card's **New
-tags (created on approve)** carries industry · "Climate robotics" (group: Robotics & hardware, its
-id from `list_tags { kind: "industry" }`), with the sentence and the near misses. On approval, by
-anyone, `create_tag { kind: "industry", name: "Climate robotics", parentId }` runs first and the
-card files with the returned id. If it answers `created: false` (say, "Robotics" already exists and
-the server judged it the same tag), the card uses that tag and the report says so. A proposed
-**geography** tag on the same card, for a customer, is never proposed as created on approve: the
-card files without it and lists it under **Tags to ask the Yellowtail team for**. The new
-"Climate robotics" tag goes on next to its parent, Robotics & hardware, not instead of it.
+If the site says "we back climate robotics" and there is no such industry tag: the card's **Tags
+to ask the Yellowtail team for** carries industry · "Climate robotics" (group: Robotics & hardware),
+with the sentence and the near misses, and the card files under Robotics & hardware, the nearest
+tag that is true, with "climate robotics" in the description. The report lists the tag again for the
+user to mention to the team. Nothing creates it from here: the taxonomy is the Yellowtail team's
+(house rules §12).
 
 ### 4. A shared-catalog firm
 

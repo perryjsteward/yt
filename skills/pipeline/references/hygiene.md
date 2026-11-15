@@ -26,8 +26,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` first.
 | `search_companies`, `search_people` | Duplicate candidates: by name, domain, LinkedIn; `reasons` and `score` | yes |
 | `update_deal` | `nextStep`, `nextStepOn`, `value`, `currency`, `expectedCloseOn` | on approval |
 | `add_deal_contact` | `{ dealId, contact: { personId, isPrimary: true } }` | on approval |
-| `file_investor` / `file_account` | Fill or verify a person's contact details, attach a person to a firm, tag a firm: `workspaceId`, `company: { id, tags? }`, `people: [{ id, update: { email, emailStatus, linkedinUrl, linkedinStatus, twitterHandle, phone, phoneStatus, locationCity, locationCountry, sources } }]`; `dryRun: true` first. Any member may do this on an investor in the shared catalog; an account card only touches the workspace's own | on approval |
-| `create_tag` | `{ kind, name, parentId? }`: an approved **New tags** line (house rules §12). Anyone: industry (with its group) and focus; other kinds: platform admins only | on approval |
+| `file_investor` / `file_account` | Fill or verify a person's contact details, attach a person to a firm, tag a firm: `workspaceId` (or `projectId`), `company: { id, tags? }`, `people: [{ id, update: { email, emailStatus, linkedinUrl, linkedinStatus, twitterHandle, phone, phoneStatus, locationCity, locationCountry, sources } }]`; `dryRun: true` first. Only the workspace's or project's own firms and people change; a card on an investor in the shared catalog may only add its own new people to it, and the dry run says what it won't let you change | on approval |
 | `find_email`, `verify_email` | Hunter through Yellowtail, for a primary contact's missing or unverified email (spends the workspace's quota) | when the workspace has a key |
 | Email (Gmail `search_threads`) | Evidence for a next step, or a verified email from a signature | optional |
 | Web search; enrichment (Hunter, Apollo, Clay) | The contact search for a primary contact's missing fields | when filling contacts |
@@ -75,11 +74,11 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` first.
      primary contact whose only email is one is flagged as having no email. X, work phone, location. Each found value with its source, sent as `sources`; each miss as
      `not found — searched: <where>`. An unverified email the user's mail confirms → propose
      `emailStatus: "verified"` with the message as its source.
-   - **Unclassified firm** (an investor in the shared catalog, or a firm in this workspace): a tag a
-     source states for the kind the project filters on → propose it (`company: { id, tags: { add }
-     }`). A tag the source supports that doesn't exist → **New tags (created on approve)** (house
-     rules §12): `create_tag` first on approval; `created: false` → use the tag it returns and say
-     so; refused → file without it and list it under **Tags to ask the Yellowtail team for**.
+   - **Unclassified firm in this workspace**: a tag a source states for the kind the project filters
+     on → propose it (`company: { id, tags: { add } }`). A tag the source supports that doesn't exist
+     → the nearest existing one goes on, and the missing one under **Tags to ask the Yellowtail team
+     for** (house rules §12). An investor in the shared catalog is the Yellowtail team's to tag: list
+     what it lacks under the same heading.
    - **No firm**: if their email domain or LinkedIn matches a firm in Yellowtail, propose attaching
      them through `file_investor` / `file_account` with `people: [{ id }]` on that firm.
    - **Value**: only a ticket a comment or email states.
@@ -96,8 +95,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` first.
      user — it may be deliberate.
 6. **Cards** (one per deal or person), `dryRun: true` for every `file_*` card first. A person the dry
    run won't let this workspace update: say so, and leave it for the Yellowtail team.
-7. **Write** on approval: `update_deal`, `add_deal_contact`, any approved new tags (`create_tag`,
-   their ids into the bundle), then the `file_*` cards. Then a
+7. **Write** on approval: `update_deal`, `add_deal_contact`, then the `file_*` cards. Then a
    `comment_on_deal` only where the user asks for the change to be logged.
 
 ## Cards

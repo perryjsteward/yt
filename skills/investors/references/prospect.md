@@ -18,7 +18,6 @@ step 4 on. Worked example: `${CLAUDE_PLUGIN_ROOT}/references/examples-investors.
 | --- | --- | --- |
 | `whoami` | the workspace filed for, `key.canWrite`, `isPlatformAdmin`, whether `enrichment` is in `toolsets.enabled` | yes |
 | `list_tags` | turn the segment into real tags (stage, industry, geography, investor_type, focus) | yes |
-| `create_tag` | `{ kind, name, parentId? }`: an approved **New tags** line, before the cards that need it. Anyone: industry (its group as `parentId`) and focus; other kinds: platform admins only | on approval |
 | `list_companies` | how much of the segment Yellowtail already has (`kind`, `tags` by kind, `workspaceId`) | yes |
 | `search_companies` | triage each web find by `q`, `domain`, `linkedinUrl` (`kind: "investor"`) | yes |
 | `get_company_kind` | investor field keys and options | once |
@@ -36,13 +35,10 @@ step 4 on. Worked example: `${CLAUDE_PLUGIN_ROOT}/references/examples-investors.
 2. **Pin the segment.** Map it onto tags with `list_tags`: "UK climate pre-seed funds" → stage
    Pre-seed · focus Climate Tech · geography United Kingdom · investor_type Early-stage VC. Say the
    mapping in one line. A part with no tag ("DACH") → list the countries it means and say so. A part
-   that is a real classification with no tag (after checking case, plural and synonyms) is proposed
-   under **New tags (created on approve)** (house rules §12) with the triage report, so it exists
-   before the cards that need it. Industry (with its group from `list_tags { kind: "industry" }`)
-   and focus tags: `create_tag` on approval, by anyone; `created: false` → the existing tag it
-   returns is used, and you say so. Any other kind is the Yellowtail team's unless you are a
-   platform admin: list it under **Tags to ask the Yellowtail team for**, and search the segment
-   without it.
+   that is a real classification with no tag (after checking case, plural and synonyms) goes under
+   **Tags to ask the Yellowtail team for** (house rules §12) with the triage report, and the segment
+   is searched with the nearest existing tag instead (usually its parent). Nothing creates a tag
+   from here: the taxonomy is the Yellowtail team's.
 3. **What Yellowtail has.** `list_companies` with `kind: "investor"`, `tags` grouped by kind and
    `workspaceId`; report `meta.totalMatches`. A tag filter includes the tag's children ("Europe"
    finds firms tagged a European country too). (For a customer this read is also held to the active
@@ -65,7 +61,7 @@ step 4 on. Worked example: `${CLAUDE_PLUGIN_ROOT}/references/examples-investors.
 6. **Research and propose** the approved set, five cards per round, exactly as `/investors research`:
    full research per research-an-investor.md, the people worth contacting with the **contact
    search done for each** (LinkedIn, work email, X, work phone, location, or `not found — searched:
-   …`; house rules §5), any **New tags** a firm's sources call for (§12), profile note, dry run
+   …`; house rules §5), any **Tags to ask the Yellowtail team for** a firm's sources call for (§12), profile note, dry run
    with `workspaceId`, the investor card. A dry run that puts the firm under `elsewhere` (another
    workspace's private catalog) drops the card: already in Yellowtail.
    Order rounds by fit with the segment (strongest evidence of activity first), so a user who

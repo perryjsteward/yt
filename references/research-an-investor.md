@@ -95,22 +95,13 @@ Mapping rules, each one a mistake made in a real filing:
   (Robotics & hardware) and the word in the description.
 
 If a source names a sector with no tag under any spelling or synonym, check it against the gate
-in house rules §12 (it is strict). A term that passes goes under the card's **New tags (created
-on approve)**; one that fails gets the nearest existing tag at the level that is true (usually
-the parent) and the specific word goes in the description. **Never substitute a vaguer tag when
-a specific one exists, and never leave the sector untagged.**
-
-- **industry** and **focus** tags anyone may create. An industry tag needs its group as `parentId`
-  (one of the groups `list_tags { kind: "industry" }` returns; never a hard-coded id). On
-  approval, `create_tag { kind, name, parentId? }` runs first and the card files with the returned
-  id. `created: false` means the kind already has that tag under another spelling: use the returned
-  tag's id and say so in the report ("used existing *Grid management*: same tag, plural").
-- **Other kinds** (`stage`, `geography`, `investor_type`, `business_model`) are the Yellowtail
-  team's. A platform admin's `create_tag` works; for anyone else, don't propose it as created on
-  approve: the card files without it and lists it under **Tags to ask the Yellowtail team for**
-  (kind, name, the source), suggesting the user mentions it to the team.
-- **Alongside the parent.** A new specific tag goes on the firm next to its broad parent, never in
-  its place, so matching on the parent keeps working for every firm.
+in house rules §12 (it is strict). Either way the firm gets the nearest existing tag at the level
+that is true (usually the parent) and the specific word goes in the description; a term that passes
+the gate also goes on the card under **Tags to ask the Yellowtail team for** (kind, name, its group
+for an industry tag, the source, the near misses), and the report lists it again for the user to
+mention to the team. **Never substitute a vaguer tag when a specific one exists, and never leave the
+sector untagged.** No tag is created from Yellowtail Club, of any kind: the shared taxonomy is the
+Yellowtail team's (Perry, 15 Nov 2026).
 
 ### Firm — custom fields (`attributes`)
 
@@ -277,16 +268,16 @@ Plain markdown in the chat, readable on a phone: short lines, no wide tables, no
 - quarrylane.vc · HQ Austria · linkedin.com/company/quarry-lane-ventures · X @quarrylanevc
 - "Leads pre-seed and seed rounds in deep tech companies across Central Europe."
 - Type: Early-stage VC · Focus: Deep Tech · Stage: Pre-seed, Seed
-- Industries: Industrial automation (**new tag**, below) · Invests in: Austria, Czechia, Poland
+- Industries: Robotics & hardware (Industrial automation asked for, below) · Invests in: Austria, Czechia, Poland
 - Leads: yes · Cheque: $250K to $1M – $1M to $3M · Fund: $50M to $200M (Fund II, 2025)
 - Notable: Robotiq, Fabrik, Lumen
 - Not found: climate investments, parent company, software only
 - Tags not stated: business model — searched: quarrylane.vc/about, /thesis
 - Sources: site (about, team, portfolio), Fund II release, LinkedIn
-- **New tags (created on approve)**
+- **Tags to ask the Yellowtail team for**
   - industry · "Industrial automation" (group: Robotics & hardware) — quarrylane.vc/thesis:
-    "robotics and industrial automation" · near misses: Robotics (kept as well), Deep Tech (focus;
-    broader, not a sector)
+    "robotics and industrial automation" · near misses: Deep Tech (focus; broader, not a sector) ·
+    filed under: Robotics & hardware
 - **People**
   - Elena Varga — **new**, General Partner · led Robotiq seed (Mar 2026); posts weekly on industrial AI
     LinkedIn linkedin.com/in/elena-varga (unverified; linked from quarrylane.vc/team)
@@ -338,10 +329,9 @@ Card rules:
   (files to the shared catalog), **(shared catalog)**, or **(this workspace)** for a private copy.
 - Every person shows all five contact lines (LinkedIn, email, X, phone, location), each with its
   status and source, or `not found — searched: <where>`. A missing line is a search not done.
-- **New tags (created on approve)** name kind, name, the group (`parentId`) for an industry tag,
-  the source sentence and the near misses ruled out (house rules §12). A tag of a kind you may not
-  create is still shown, marked "the Yellowtail team's; won't be created from this card" unless you
-  are a platform admin.
+- **Tags to ask the Yellowtail team for** name kind, name, the group for an industry tag, the source
+  sentence, the near misses ruled out, and the existing tag the firm is filed under meanwhile (house
+  rules §12). Approving the card files it with existing tags only; nothing creates these.
 - Name-only look-alikes (`weak: true`) go under **Worth a look**, not **Needs your input**.
 - **Not found** is not optional on a new firm: it says the empty fields are deliberate.
 - **Tags not stated** is not optional either: every kind in the dry run's `tagGaps` is on it,
@@ -382,8 +372,7 @@ card is shown; send it again with `dryRun: false` only after approval.
   "name": "Quarry Lane Ventures",
   "websiteUrl": "https://quarrylane.vc", "linkedinUrl": "https://www.linkedin.com/company/quarry-lane-ventures",
   "hqCountry": "AT", "description": "Leads pre-seed and seed rounds in deep tech companies across Central Europe.",
-  "tagIds": ["…"],                          // real ids from list_tags (parents with children), plus
-                                             // the id create_tag just returned for an approved new tag
+  "tagIds": ["…"],                          // real ids from list_tags (parents with children)
   "attributes": { "leads_rounds": true, "min_check": "$250K to $1M", "max_check": "$1M to $3M",
                   "fund_size": "$50M to $200M", "notable_investments": "Robotiq, Fabrik, Lumen" }
 }
@@ -423,11 +412,8 @@ Reading the dry run:
   searched. A gap in `industry`, `stage` or `geography` on a new firm is rare: look again before
   you accept it.
 
-Filing: one call per approved card, in card order. A card with approved **New tags**: call
-`create_tag { kind, name, parentId? }` for each first and swap the returned ids into the bundle (a
-dry run with the new ids before the real call). `created: false` → use the existing tag it returns,
-and say so in the report. Refused (a kind other than industry or focus, and not a platform admin) →
-file without it and list it under **Tags to ask the Yellowtail team for**. The answer's
+Filing: one call per approved card, in card order, with the existing tags on it; its **Tags to ask
+the Yellowtail team for** go in the report, not the bundle. The answer's
 `filedTo` says where it went and `written` gives `companyId`,
 `personIds` and `peopleCreated`; report with `/investors/{companyId}` and
 `/investors/people/{personId}` (house rules §11). A failed card wrote nothing; say why and carry on.

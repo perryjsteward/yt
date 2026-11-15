@@ -33,8 +33,7 @@ afterwards (`/pipeline add`).
 | --- | --- | --- |
 | `whoami` | project, `workspaceId`, `key.canWrite`, `isPlatformAdmin`, `toolsets.enabled` (is `enrichment` there?) | yes |
 | `get_company_kind` | investor field keys, options, which tag kinds apply and their cardinality | once |
-| `list_tags` | real tag ids, one kind at a time; near-duplicates before proposing a new tag; the industry groups for `parentId` | per kind |
-| `create_tag` | `{ kind, name, parentId? }`: an approved **New tags** line, created before its card is filed. Anyone: industry (with its group as `parentId`) and focus; other kinds: platform admins only | on approval |
+| `list_tags` | real tag ids, one kind at a time; near-duplicates before naming a missing tag; the industry groups | per kind |
 | `search_companies` | dedupe by `q`, `domain`, `linkedinUrl` (`kind: "investor"`) — before and after research | yes |
 | `get_company` | an existing firm's fields, tags and people, before proposing changes | existing firms |
 | `search_people` | dedupe each person by `q` and `linkedinUrl`; `companyId` alone lists everyone at the firm | yes |
@@ -83,38 +82,26 @@ afterwards (`/pipeline add`).
    Semiconductors + Robotics & hardware). Each kind `get_company_kind` lists ends up with tags or on
    the card's **Tags not stated** line with where you searched; none is skipped. A sector with no
    tag under any spelling or synonym is checked against the gate in house rules §12, which is
-   strict: it passes → **New tags (created on approve)** with kind, name, the group for an
-   industry tag, the source sentence and the near misses; it fails → the nearest existing tag
-   (usually the parent) and the word in the description.
-   - **Who may create which.** Anyone: an `industry` tag under its parent group, or a `focus` tag.
-     Platform admins (`whoami.isPlatformAdmin`): any kind. Near-duplicates are refused and answered
-     with the existing tag, which you then use.
-   - **Alongside the parent, never instead.** A new specific tag goes on the firm **next to** its
-     broad parent (keep "AI & data" when adding "Industrial AI", and add the parent if the firm
-     lacks it). Other firms don't carry the new tag yet, so matching must never get worse for them.
-   - **A kind the user can't create** (stage, geography, investor type, … for a customer): no
-     "created on approve" line. List it on the card, and in the report, under **Tags to ask the
-     Yellowtail team for**, with the firm and the source, and suggest the user mentions it to the
-     team. Nothing notifies them automatically.
+   strict: it passes → the card's **Tags to ask the Yellowtail team for** with kind, name, the
+   group for an industry tag, the source sentence and the near misses, and the report lists it again
+   for the user to mention to the team; either way the firm gets the nearest existing tag (usually
+   the parent) and the word goes in the description. Nothing creates a tag from Yellowtail Club.
 8. **Profile note.** Required for every new firm or person; also for any enrichment. Where each value
    came from, what wasn't found, and the facts with no field (fund vintage, recent deals).
 9. **Preflight.** Build the bundle (with `sources` on every person) and call `file_investor` with
    `dryRun: true` and `workspaceId`. Strong `duplicates` → a question, with the candidates.
    `weak: true` look-alikes → **Worth a look** on the card; it goes ahead. `elsewhere` → drop the
    card: already in Yellowtail. `problems` → fix and dry-run again, or show on the card. Only cards
-   that pass, or wait on a question, are shown. A proposed new tag has no id yet: dry-run without
-   it, and again with its id once it is created. `tagGaps` → look again for each kind before
+   that pass, or wait on a question, are shown. A tag asked of the Yellowtail team has no id: the
+   dry run carries the existing tags only. `tagGaps` → look again for each kind before
    accepting it, then put what is left on **Tags not stated**. A new firm with no tags is refused.
 10. **Propose.** The investor card format in research-an-investor.md. **At most 5 cards per round**;
     say how many remain.
 11. **Take the reply** (house rules §2), plus `1: not Tomas` (drop a person), `1: no emails`,
-    `1: no new tag`, `2: keep HQ as UK`, `1: keep it private` (adds `scope: "workspace"`). Re-run
+    `2: keep HQ as UK`, `1: keep it private` (adds `scope: "workspace"`). Re-run
     the dry run on changed cards and re-show only those.
-12. **File.** For each approved card, in order: its approved **New tags** first, `create_tag
-    { kind, name, parentId? }` each, the returned ids swapped into the bundle and dry-run again.
-    `created: false` → use the existing tag it returned and note it for the report. Refused → drop
-    it from the bundle and list it under **Tags to ask the Yellowtail team for**. Then
-    `file_investor` with `dryRun: false`, the same `workspaceId`, and `confirmNew: true` only where
+12. **File.** For each approved card, in order, its **Tags to ask the Yellowtail team for** kept
+    for the report (the bundle carries existing tags only): `file_investor` with `dryRun: false`, the same `workspaceId`, and `confirmNew: true` only where
     the user said "new". Duplicates on the real call (someone added it since) → stop that card and
     ask. A failure wrote nothing; carry on.
 13. **Report** (house rules §11): one line per card, **new** marked, where it was filed (`filedTo`),

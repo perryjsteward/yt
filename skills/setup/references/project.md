@@ -17,7 +17,6 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` first.
 | `whoami` | Workspaces (with role) and projects the user can reach; `activeProjectId`; `isPlatformAdmin` (may create tags, raise a project limit) | Yes |
 | `get_workspace` | Each workspace's `projectLimit` and its projects: how full it is, and a same-name project | Yes |
 | `list_tags` | Real tag ids for `stage`, `industry`, `geography`, `focus` (and `business_model` if useful). One call per kind, cached | Yes |
-| `create_tag` | `{ kind, name, parentId? }`: an approved **New tags** line, created before the interests are set. Anyone: industry (its group as `parentId`) and focus; stage and geography: platform admins only | On approve |
 | `create_project` | `{ workspaceId, project: { name, description } }` | Yes, on approve |
 | `set_project_interests` | `{ projectId, interests: { tagIds: [...] } }`. Replaces the whole set | Yes, on approve |
 | `get_project` | Read back the interests after setting them | Yes |
@@ -96,11 +95,10 @@ How the filter works, and why less is often more: **OR within a kind, AND across
 with no picks restricts nothing. Every kind you fill narrows the investors the project sees. Picking
 `focus: Climate` hides every generalist fund that would happily back a climate company; if in doubt,
 leave a kind empty and say so on the card. If a tag you need does not exist (check case, plural and
-synonyms in `list_tags` first), propose it under the card's **New tags (created on approve)**
-(house rules §12): kind, name, the group for an industry tag (one of the groups `list_tags { kind:
-"industry" }` returns), why, and the near misses. A stage or geography tag is the Yellowtail team's
-unless you are a platform admin: show it marked so. Never substitute a vaguer one silently. Interests are
-filters, so a new tag only helps once investors carry it; say that on the line when it applies.
+synonyms in `list_tags` first), put it under the card's **Tags to ask the Yellowtail team for**
+(house rules §12): kind, name, the group for an industry tag, why, the near misses, and the existing
+tag used in the interests meanwhile. The taxonomy is the Yellowtail team's; nothing creates a tag
+from here. Never substitute a vaguer one silently.
 
 ### 3. Show the card
 
@@ -122,11 +120,10 @@ filters, so a new tag only helps once investors carry it; say that on the line w
    Could not establish: revenue, round size
    Make active: yes (the app and later commands switch to Kestrel Robotics)
 
-   New tags (created on approve):
+   Tags to ask the Yellowtail team for:
                 industry · "Offshore energy" (group: Energy) — product page: "inspection for
-                offshore wind"; near miss: Energy (kept, broader). Investors
-                aren't tagged with it yet, so Energy stays in the interests too.
-Reply: approve · 1: no new tag · 1: don't make active · 1: <feedback>
+                offshore wind"; near miss: Energy (in the interests meanwhile, broader).
+Reply: approve · 1: don't make active · 1: <feedback>
 ```
 
 The description is markdown, three to five plain sentences a colleague could read in ten seconds:
@@ -144,7 +141,6 @@ Step 0 left nothing open, that message is the approval house rules §2 asks for:
 Step 4 and show the card as the report of what was done, with the Output's undo line under it.
 Stop for approval only while something is still uncertain:
 
-- a proposed **New tag** (it changes the shared vocabulary, so it always waits);
 - a **strong duplicate** research turned up that Step 0 could not see (the company trades under
   another name that matches an existing project);
 - a fact the description or the stage tags depend on that research contradicts in what the user
@@ -162,12 +158,9 @@ tag? (details on the card below)`, and the card follows. Otherwise take the repl
 
 On approval, or straight away when the request was the approval, in this order:
 
-0. Approved **New tags**: `create_tag { kind, name, parentId? }` for each (an industry tag's
-   `parentId` is its group's id from `list_tags`), and add the returned id to the interest set.
-   `created: false` → the kind already had it under another spelling: use the tag it returned and
-   say so. Refused (a kind other than industry or focus, and not a platform admin) → leave it out
-   and list it under **Tags to ask the Yellowtail team for**, suggesting the user mentions it to
-   the team.
+0. An interest with no tag yet: the nearest existing tag goes in the interest set instead, and
+   the missing one is listed under **Tags to ask the Yellowtail team for** (house rules §12),
+   suggesting the user mentions it to the team. Nothing creates a tag from here.
 1. `create_project` with `workspaceId` and `project: { name, description }`. Keep the returned `id`.
    Refusals: the workspace's project limit (Step 0 should have caught it; if a project was added
    since, ask the Step 0 limit question again), or the user's role in the workspace.

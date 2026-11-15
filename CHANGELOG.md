@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.1 (15 Nov 2026)
+
+- **No new tags from Yellowtail Club** (Perry, 15 Nov 2026). `create_tag` is now Yellowtail Admin
+  only, so a missing tag is never created from `yt`: the card files the firm (or interests,
+  or segment) with the nearest existing tag that is true, usually the parent, and lists the missing
+  one under **Tags to ask the Yellowtail team for**, which the report repeats for the user to pass
+  on. House rules §12, `research-an-investor.md`, `/investors research`, `/investors prospect`,
+  `/setup project` and `/pipeline hygiene` say so; the `1: no new tag` reply is gone.
+- `/pipeline hygiene`: an investor in the shared catalog is the Yellowtail team's to tag and edit;
+  a card may only add its own new people to one.
+
 ## 0.12.0 (5 Nov 2026)
 
 - **Nine commands instead of forty** (Perry, 5 Nov 2026). Each area is one command with an action
