@@ -63,7 +63,10 @@ afterwards (`/pipeline add`).
    are `(existing)`, and only a new contact detail or title is proposed for them. **Run the contact
    search for every person** (research-an-investor.md § Contact search; house rules §5): LinkedIn,
    work email, X, work phone, location, each with status and source or `not found — searched:
-   <where>`. The firm's website, LinkedIn page and X handle likewise.
+   <where>`. The firm's website, X, LinkedIn page, office phone and general email likewise
+   (`attributes.twitter_url`, `phone`, `general_email`). This is the contact pass
+   (`${CLAUDE_PLUGIN_ROOT}/references/contact-research.md`), and a gate: no card is shown, and nothing
+   new filed, until every field is a value with its source or `not found — searched: …`.
    - **Hunter first** (the workspace has a key): `find_email { fullName, domain }` for each person
      you chose, then `verify_email { email }` on its answer or on an address from the firm's site;
      one `domain_search { domain, seniority: ["senior", "executive"] }` per firm while you are still

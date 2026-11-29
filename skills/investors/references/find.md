@@ -152,7 +152,10 @@ For each firm found: `search_companies` with `q`, `domain` (and `linkedinUrl` if
   "looks like <firm> (name only, 0.71)" so the user can check. (`file_investor` treats the same
   look-alikes as weak too: shown, but not blocking the card.)
 - No match → **new**. Light research: the firm's site (thesis, stages, team, portfolio) and one
-  dated deal or fund close. Enough to score and to tag (step 7 files it); the full profile, the
+  dated deal or fund close. Enough to score and to tag (step 7 files it). Before it is filed, the
+  firm's half of the contact pass, from the same pages and its contact page
+  (`${CLAUDE_PLUGIN_ROOT}/references/contact-research.md`): website, X, LinkedIn page, office phone
+  and general email, each a value with its source or `not found — searched: …` (house rules §5); the full profile, the
   contact search for its people and any missing tag to ask the team for are `/investors research`'s job. Keep what you
   read (website, LinkedIn page, team page, with URLs) for the profile note and so `/investors research`
   doesn't repeat it.

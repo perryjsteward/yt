@@ -50,7 +50,9 @@ lists below over the tools. They are a guide to mapping evidence, as of Oct 2026
 | `linkedinUrl` | LinkedIn company page | the company page, never a person's. Always searched: `"<firm>" site:linkedin.com/company`, or the link in the site's footer |
 | `hqCountry` | site footer, about page, LinkedIn | ISO code. Where the firm is based, not where it invests |
 | `description` | the firm's own words, rewritten | 1–2 plain factual sentences: who they back, at what stage, where. Every Yellowtail customer reads it; no adjectives they didn't earn, nothing said in confidence |
-| X handle (no field) | linked from the site's header or footer | on the card and in the profile note only; a firm has no X field |
+| X / Twitter | linked from the site's header or footer | `attributes.twitter_url`, the full `https://x.com/<handle>` URL. A search hit only if the profile links the firm's site |
+| Office phone | contact page, imprint / Impressum, footer, LinkedIn company page | `attributes.phone`, international format. The firm's line, never a person's |
+| General email | the firm's own pages (`pitch@`, `deals@`, `hello@`, `info@`) | `attributes.general_email`; prefer the inbox the firm tells founders to use. The page goes in the profile note |
 
 ### Firm — tags
 
@@ -145,8 +147,11 @@ person: a role or shared inbox is never a contact (below).
 
 ### Contact search
 
-Required for every person on a card (house rules §5). Run it in this order and write down where you
-looked; that list is what `not found — searched: …` reports.
+Required for every firm and person on a card, and a gate: nothing new is filed until it has run
+(house rules §5). It is the **contact pass**, `${CLAUDE_PLUGIN_ROOT}/references/contact-research.md`:
+collect the firm's evidence once (its own pages, the domain's published addresses, its LinkedIn and
+X), then fill a firm's website, X, LinkedIn page, office phone and general email, and each person's
+fields below. Write down where you looked; that list is what `not found — searched: …` reports.
 
 1. **LinkedIn.** Web search `"<full name>" "<firm>" site:linkedin.com/in`; the team page's LinkedIn
    links; the person's own site or Substack. Take a profile only when firm, title and city match.
@@ -166,10 +171,10 @@ looked; that list is what `not found — searched: …` reports.
    2. **a published address of the person's own**: the firm's team, contact or "pitch us" page
       naming them, a press release that names them as the contact, or an address they publish
       (their site, newsletter, a talk's slides). With a Hunter key, run `verify_email` on it;
-   3. **pattern inference, by hand**: only if at least one real address at the firm's own domain
-      is published (step 2 or a press release). Apply its pattern, file `unverified`, and on the card
-      write `pattern from hana@kiln.vc (kiln.vc/team)`. No published address at the domain, or two
-      that disagree → no email.
+   3. **the firm's pattern, by the contact pass** (contact-research.md §3–§4): only from real
+      addresses published at the firm's own domain, at high or medium confidence. Apply it, file
+      `unverified`, and on the card write `pattern {first}@ from hana@kiln.vc (kiln.vc/team),
+      medium`. No published address at the domain, or two that disagree → no email.
 
    **No Hunter key** (the tools refuse: "Hunter is not connected for this workspace…"): do steps 2
    and 3, and say once in the run, not per person: "I searched by hand; for verified emails connect
@@ -178,11 +183,12 @@ looked; that list is what `not found — searched: …` reports.
    **A person's email is a person's.** Never file a role or shared inbox as someone's `email`:
    `info@`, `hi@`, `hello@`, `contact@`, `team@`, `office@`, `invest@`, `investments@`, `pitch@`,
    `deals@`, `media@`, `press@`, `admin@` or anything like them, whoever's name is next to it. A
-   firm's general inbox can go in the firm's profile note ("general inbox: hello@kiln.vc, from
-   kiln.vc/contact"), never on a person, and never as the evidence for a pattern.
+   firm's general inbox goes on the firm (`attributes.general_email`, with "from kiln.vc/contact" in
+   the profile note), never on a person, and never as the evidence for a pattern.
 3. **X / Twitter.** Linked from their site, the team page or LinkedIn. A search hit counts only if
    the X profile names the firm or their role.
-4. **Work phone.** The firm's contact page (office line), a work number they publish, enrichment.
+4. **Work phone.** A work number published as theirs, enrichment. The firm's office line is the
+   firm's (`attributes.phone`), never a person's.
 5. **Location.** LinkedIn, then the team page or the office they're listed under.
 
 Never a personal email or a personal number, even if a source shows one. `file_investor` refuses a

@@ -60,8 +60,9 @@ step 4 on. Worked example: `${CLAUDE_PLUGIN_ROOT}/references/examples-investors.
    Yellowtail" so the user can see the map is complete. Unclear ones are questions.
 6. **Research and propose** the approved set, five cards per round, exactly as `/investors research`:
    full research per research-an-investor.md, the people worth contacting with the **contact
-   search done for each** (LinkedIn, work email, X, work phone, location, or `not found — searched:
-   …`; house rules §5), any **Tags to ask the Yellowtail team for** a firm's sources call for (§12), profile note, dry run
+   search done for each** (work email, work phone, LinkedIn, X, location, or `not found — searched:
+   …`) and the firm's own website, X, LinkedIn page, office phone and general email (the contact
+   pass, `${CLAUDE_PLUGIN_ROOT}/references/contact-research.md`; house rules §5), any **Tags to ask the Yellowtail team for** a firm's sources call for (§12), profile note, dry run
    with `workspaceId`, the investor card. A dry run that puts the firm under `elsewhere` (another
    workspace's private catalog) drops the card: already in Yellowtail.
    Order rounds by fit with the segment (strongest evidence of activity first), so a user who
@@ -77,7 +78,8 @@ step 4 on. Worked example: `${CLAUDE_PLUGIN_ROOT}/references/examples-investors.
 - **Skip means skip.** A firm already in Yellowtail is not filed again under a slightly different
   name. If research finds the domain or LinkedIn matches, it's a skip (or a fill-gaps card, if the
   user asked for that).
-- **A person line without all five contact fields is unfinished.** Prospecting at volume is not a
+- **A firm without its contact fields, or a person line without all five, is unfinished**, and is
+  not filed (house rules §5). Prospecting at volume is not a
   reason to skip the LinkedIn search or the email order.
 - Everything in `/investors research`'s rules applies to every card, including filing an approved new
   tag first.

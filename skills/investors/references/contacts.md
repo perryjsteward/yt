@@ -79,8 +79,9 @@ example: `${CLAUDE_PLUGIN_ROOT}/references/examples-investors.md` § find-contac
         source (`sources.email`).
      2. **A published address of their own**: the team or contact page naming them, their site,
         a press release. With a key, `verify_email` it.
-     3. **A pattern, by hand**: only if a real address at the firm's domain is published, filed
-        `unverified` with "pattern from <address> (<page>)".
+     3. **The firm's pattern, by the contact pass** (`${CLAUDE_PLUGIN_ROOT}/references/contact-research.md`
+        §3–§4): the firm's published addresses collected once, its pattern with a confidence; only
+        high or medium, filed `unverified` with "pattern {first}@ from <address> (<page>), high".
 
      No key (the tools refuse: "Hunter is not connected for this workspace…") → steps 2 and 3, and
      say once in the run: "I searched by hand; for verified emails connect Hunter in Settings →
@@ -88,7 +89,9 @@ example: `${CLAUDE_PLUGIN_ROOT}/references/examples-investors.md` § find-contac
    - **Never a role inbox.** `info@`, `hi@`, `hello@`, `contact@`, `team@`, `office@`, `invest@`,
      `media@` and the like are never a person's email, and never the evidence for a pattern. A
      firm's general inbox can be noted on the firm (its profile note), not on the person.
-   - **X handle**, **work phone**, **location** (city, country).
+   - **Work phone** (a number published as theirs, never the firm's office line), **X**,
+     **location** (city, country). A firm new to Yellowtail gets its website, X, LinkedIn page,
+     office phone and general email the same way (contact-research.md §1).
    Each value carries its status and source; each miss is `not found — searched: <where>`.
    `verified` only from the user's own material, their say-so, or Hunter's answer saying so (its
    `valid` at 90 or more). Never a personal address or number: `file_investor` refuses a work email

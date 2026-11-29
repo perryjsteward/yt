@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.13.0 (29 Nov 2026)
+
+- **The contact pass is a gate** (Perry, 29 Nov 2026). New shared reference
+  `references/contact-research.md`: our by-hand version of what Hunter does, since we have no Hunter
+  yet. Collect the firm's published addresses once (its own pages, imprint, press, `"@domain"`),
+  learn its email pattern with a confidence (high, medium, none), build each person's address from
+  it, and fill every public channel, all filed `unverified` with a source until a verifier is added.
+  House rules §5 now makes it a gate: no new firm or person is filed (by card, unattended, from an
+  order sheet or auto-filed) until every field is a value with its source or `not found — searched:
+  …`, in this order: a firm's name, website, X (`attributes.twitter_url`), LinkedIn page, office
+  phone (`attributes.phone`) and general email (`attributes.general_email`); a person's name, work
+  email, work phone, LinkedIn and X. A firm's office line is never a person's phone.
+- `/investors research`, `contacts`, `prospect` and `find`'s auto-filed firms run the contact pass;
+  a firm's X, phone and general email are filed as `attributes`. Hunter through Yellowtail is still
+  used first where the workspace has a key.
+
 ## 0.12.3 (15 Nov 2026)
 
 - House rules synced with `yt-admin` 0.6.0: §2's fifth exception is an order's review sheet: the
