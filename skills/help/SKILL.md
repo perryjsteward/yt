@@ -114,6 +114,8 @@ full (`/yt:investors find`) in the answer.
 | Plan the round: size, instrument, sequence, dates | `/round strategy` | `/pipeline create` | a project |
 | Start the round itself | `/pipeline create` | `/investors find` | a project |
 | Find investors who fit | `/investors find` | `/pipeline add` or `/lists add` | project interests |
+| Who invests alongside a firm (a lead, a backer) | `/investors find alongside [firm]` | `/pipeline add` | project interests; the full account |
+| Grow a list with the firms that co-invest with the ones on it | `/lists add [list] co-investors` | `/lists export` | a list with firms; the full account |
 | Fill gaps in the catalog for a whole segment | `/investors prospect` | `/investors research` | |
 | Research and file one firm, or enrich one | `/investors research` | `/investors contacts` | |
 | Find the right partner and their email | `/investors contacts` | `/lists add`, `/outreach draft` | the firm in Yellowtail |
@@ -145,6 +147,29 @@ full (`/yt:investors find`) in the answer.
 | Clean up the data, find duplicates | `/pipeline hygiene` | | a project |
 | Every client's round side by side | `/round portfolio` | `/yt-raise:client-health` | several projects |
 
+## Portfolio and Co-investors
+
+What the two tabs on an investor's record are, for "what is the Portfolio tab?", "where does this
+come from?", "why can't I see Co-investors?". Answer from here, linking `portfolio-co-investors` (and `investor-record`) for the
+record page itself.
+
+- **Portfolio** is the startups the firm has backed, round by round: each startup with its
+  industry and geography, the rounds the firm was in (type, date, round size), whether it led, and
+  its cheque when anyone published it (usually nobody does). It shows what a firm actually backs,
+  not only what it says it backs. From Claude: `list_portfolio` (one step: `show_results` on it),
+  and `/investors find`, `research` and `brief` read it to explain fit.
+- **Co-investors** is the other firms that backed the same startups, ranked by how many they
+  share, with how many times they were in the very same round, the rounds one of the two led, and
+  when they last invested together. It is for finding firms that syndicate with a lead and for
+  warm introductions. From Claude: `list_co_investors`, `/investors find alongside [firm]`,
+  `/lists add [list] co-investors` and `/investors map`. It is part of the full account: on a
+  workspace without it, the tab shows the upgrade panel and Claude gets `upgrade_required`.
+- **Where the rounds come from.** The Yellowtail team files them from Crunchbase and its own
+  research, and the record grows as that research runs. Customers read them; nobody files a round
+  from the app or from Claude on a customer connection. A firm with an empty Portfolio is one not
+  filled yet, not one that has stopped investing; a round you know is missing is worth mentioning
+  to the Yellowtail team.
+
 ## When something has gone wrong
 
 | Symptom | Likely cause | Fix |
@@ -168,7 +193,7 @@ For questions about the app itself. Link as `[helpCentre]/[slug]`, using `links.
 | Getting in | `signing-in`, `accepting-an-invitation`, `a-tour-of-the-window`, `workspaces-and-projects` |
 | Home | `home-dashboard`, `ask-yellowtail` |
 | Signals | `signal-feed`, `signal-card`, `signal-filters`, `signal-actions` |
-| Investors | `find-firms`, `filter-investors`, `prospects`, `investor-record`, `add-private-investor`, `find-people`, `person-record` |
+| Investors | `find-firms`, `filter-investors`, `prospects`, `investor-record`, `portfolio-co-investors`, `add-private-investor`, `find-people`, `person-record` |
 | Lists | `list-create`, `list-contacts`, `list-manage` |
 | Pipelines | `create-a-pipeline`, `round-timeline`, `work-the-board`, `deal-record`, `manage-stages`, `import-a-list` |
 | Notes and search | `capture-a-note`, `review-notes`, `command-palette` |

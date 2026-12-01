@@ -32,14 +32,47 @@ the project's slice does. Rank on **evidence**, read in this order:
 1. **Recent deals and signals**: a dated round it led or joined (a signal "Invested in…" / "Led…",
    a portfolio announcement, trade press), a fund close, a partner's post saying what they want now.
    This is the strongest evidence and the only evidence of activity.
-2. **Notable investments** (`notable_investments`, the portfolio page): companies like the client,
-   at its stage, in its market. Also where conflicts show up.
+2. **The portfolio**: Yellowtail's record of the firm's rounds first (`list_portfolio`, below), then
+   `notable_investments` and the firm's portfolio page: companies like the client, at its stage, in
+   its market. Also where conflicts show up.
 3. **The description** and the firm's own thesis page: what it says it backs, in its own words.
 4. **Tags and attributes**: the filter, and the cheque and lead fields. They confirm; on their own
    they never make a firm Strong.
 
 Each evidence line on a row is one of 1–3 with its date and source. A row whose only evidence is
 "tags match" is at most **Possible**, and says so ("tags only; no dated deal found").
+
+## The portfolio in Yellowtail
+
+Yellowtail records funding rounds, so every investor firm has a **portfolio** (the startups it was
+in a round of, round by round, whether it led, its cheque when anyone published it, which is rarely)
+and **co-investors** (the other firms that backed the same startups). They are catalog data the
+Yellowtail team files; a skill here only reads them.
+
+- **`list_portfolio { companyId }`** (`leadOnly: true` for the rounds it led): judge fit by what the
+  firm actually backs, not only what it says it backs. Read the startups' tags (industry,
+  geography), the round types and dates, and `led`. Say it as a count with examples and dates:
+  "Portfolio (Yellowtail): led 3 UK climate-software seed rounds since Jan 2025 — Gridly (Jun 2026),
+  Ampwise, Coldline". It is a dated deal, so it counts as recent activity (factor below); the
+  newest `latestRoundOn` in the project's stage and sector is the firm's last known deal unless a
+  signal or the web has a newer one. A portfolio company that competes with the client is a
+  portfolio conflict like any other.
+- **An empty or thin portfolio is unknown, not inactive.** The record is still being filled: no
+  rounds on file → read `notable_investments`, signals and the web as before, and never write
+  "no deals" from it. Cite a round as "(Yellowtail)" with its `sourceUrl` when it has one.
+- **Cheques are mostly unpublished.** A published `chequeUsd` can support cheque fit; its absence
+  says nothing. Never work a cheque out from a round size.
+- **`list_co_investors { companyId }`**: firms ranked by `sharedCompanies`, with `sameRounds` (in the
+  very same round, the stronger tie), `leadRounds` (of those, rounds one of the two led) and
+  `lastTogetherOn`. It suggests candidates ("who invests alongside Northwind") and warm paths (a
+  firm that co-invested with the client's backer or with a lead already on the round). Co-investment
+  is a reason to look, never fit by itself: each firm it suggests is scored on the factors below
+  like any other, with "co-invests with Northwind: 4 shared companies, 2 in the same round, last
+  Jun 2026" as one evidence line.
+- **Co-investors are the full account's.** A workspace without the licence gets
+  `upgrade_required`: say once "Co-investors are part of the full account" and carry on without
+  them. Never stop a run for it, and never guess co-investors from the web in their place beyond
+  what a cited source says.
 
 ## The factors
 
@@ -52,9 +85,9 @@ Unknown is not a miss; say it.
 | **Cheque vs round** | `min_check`–`max_check` brackets a sensible ticket: ~20–50% of the round for a lead, ~5–25% for a follower | the range touches it at one end | cheque floor above the whole round, or ceiling under 5% of it |
 | **Sector / thesis** | a source names the project's industry, or the focus is Generalist and the stage matches | an adjacent sector, or a portfolio pattern with no stated thesis | thesis excludes it ("no hardware", `software_only: true` for a hardware company, a negative signal) — **blocker** |
 | **Geography** | invests where the startup is based (`geography` tags, stated) | its region but not the country named, or "global" with no deals there | explicit exclusion — **blocker** |
-| **Recent activity** | deals in the project's stage and sector in the last 18 months, or a Yellowtail signal in the last 90 days pointing this way | active, but not in this stage or sector | last known deal more than 18 months ago → flag **may be inactive** (caps the band at Possible); "not making new investments" stated → **blocker**. No deal date known at all is **unknown**, not inactive |
+| **Recent activity** | deals in the project's stage and sector in the last 18 months (the Yellowtail portfolio, signals, the web), or a Yellowtail signal in the last 90 days pointing this way | active, but not in this stage or sector | last known deal more than 18 months ago → flag **may be inactive** (caps the band at Possible); "not making new investments" stated → **blocker**. No deal date known at all is **unknown**, not inactive |
 | **Lead vs follow** | `leads_rounds: true` when a lead is wanted; either when a follower is wanted | unknown appetite to lead | follow-only when the round has no lead yet |
-| **Portfolio conflict** | none found (say what you checked: the portfolio page, `notable_investments`, deal signals) | an adjacent company in the portfolio | a direct competitor of the client in the portfolio — **blocker** unless the user says otherwise. Shown first on the row, ⚠ |
+| **Portfolio conflict** | none found (say what you checked: the Yellowtail portfolio, the portfolio page, `notable_investments`, deal signals) | an adjacent company in the portfolio | a direct competitor of the client in the portfolio — **blocker** unless the user says otherwise. Shown first on the row, ⚠ |
 | **Fund vintage / dry powder** | a fund closed in the last ~3 years, or a fresh close announced | a fund 4–5 years old (likely reserving for follow-ons) | the last fund is 6+ years old and nothing new — say "probably not deploying" |
 
 Recent signals in Yellowtail (`search_signals`) count twice: as recent activity, and because a
@@ -84,7 +117,7 @@ source. Blockers and warnings come first.
 3. Northwind Capital — Strong · in Yellowtail
    Leads UK pre-seed and seed climate rounds; $250K–$1M cheques fit a $2M round as lead
    · Signal 2 Oct 2026: "now leading pre-seed climate in UK + Nordics" (Yellowtail)
-   · Led Gridly seed, Jun 2026 (northwind.vc/portfolio)
+   · Portfolio (Yellowtail): led 3 UK climate-software seeds since Jan 2025, latest Gridly, Jun 2026
    · Fund III, $120M, closed Jan 2025 (press release)
 ```
 

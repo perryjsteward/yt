@@ -19,6 +19,8 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` first. The sections, sour
 | `whoami`, `get_project`, `list_tags`, `list_pipelines` | the project, its interests named, the open round | yes |
 | `search_companies`, `get_company`, `get_company_kind` | the firm: fields, tags, `attributes` read against real keys, people, latest signals | yes |
 | `search_signals` | `companyId` (and each partner's `personId`), last 18 months, `status: "published"` | yes |
+| `list_portfolio` | the firm's recorded rounds: recent deals, which it led, portfolio conflicts (`fit-scoring.md` § The portfolio in Yellowtail) | yes |
+| `list_co_investors` | firms it co-invests with: a backer of the client or a firm on the round among them is a warm path. Full account only (`upgrade_required` → leave it out, say so once) | no |
 | `list_deals`, `get_deal` | the firm on this project's rounds (`query.companyId`, statuses `open`, `won`, `lost`); contacts and comment thread | yes |
 | `list_project_notes`, `get_note` | the data room index (first); the team's notes on the firm and each partner; a saved competitor list | yes |
 | Web search / fetch | thesis page, portfolio, recent deals, partner posts, fund news | yes |
@@ -34,7 +36,9 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` first. The sections, sour
    ask.
 3. **The client's brain.** The data room index (`data-room-index.md` § Finding it); missing → say so
    and use the client's files you can read.
-4. **Read the rest** (`meeting-prep-brief.md` § What it reads): `get_company`, `search_signals` over
+4. **Read the rest** (`meeting-prep-brief.md` § What it reads): `get_company`, `list_portfolio`
+   (the activity check, recent deals and the conflict check read it first; an empty one is unknown,
+   not inactive), `list_co_investors` for warm paths, `search_signals` over
    18 months, the deals on this project's pipelines with `get_deal` for each (stage, contacts with
    the primary first, the comment thread newest first), `list_project_notes` with the firm's name and
    each partner's, the last email thread if Gmail is connected, then the web. A meeting already in

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.14.0 (1 Dec 2026)
+
+- **Portfolios and co-investors** (the app's 1 Dec 2026 plan). Yellowtail now records funding rounds,
+  so every investor firm has a Portfolio and Co-investors. Four new read tools in
+  `tests/mcp-tools.json`: `list_portfolio`, `list_co_investors`, `list_funding_rounds`,
+  `get_funding_round`. Customers only read them; rounds are the Yellowtail team's to file.
+- `references/fit-scoring.md` § The portfolio in Yellowtail: a firm's recorded rounds are evidence of
+  what it backs (sector, geography, stage, recency, leads), cited as a count with examples; an empty
+  portfolio is unknown, never inactive; co-investment is a reason to look, never fit by itself; and
+  `upgrade_required` on co-investors (the full account only) is said once and the run goes on.
+- `/investors find` reads the top candidates' portfolios, takes candidates from the co-investors of
+  the leads on the round, and has `alongside <firm>` (and the reply `alongside 1`) for "who invests
+  alongside Northwind". `research` uses the portfolio as tag and `leads_rounds` evidence; `brief`
+  reads it for activity and conflicts; `brief` and `map` use co-investors as warm paths.
+- `/lists add [list] co-investors`: the firms that co-invest with the ones on a list, ranked and
+  shown with `show_shortlist`, added through the usual cards. Offered at the end of an add.
+- `/help` answers what the Portfolio and Co-investors tabs are, and routes "who invests alongside".
+
 ## 0.13.0 (29 Nov 2026)
 
 - **The contact pass is a gate** (Perry, 29 Nov 2026). New shared reference

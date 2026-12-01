@@ -36,6 +36,7 @@ afterwards (`/pipeline add`).
 | `list_tags` | real tag ids, one kind at a time; near-duplicates before naming a missing tag; the industry groups | per kind |
 | `search_companies` | dedupe by `q`, `domain`, `linkedinUrl` (`kind: "investor"`) — before and after research | yes |
 | `get_company` | an existing firm's fields, tags and people, before proposing changes | existing firms |
+| `list_portfolio` | an existing firm's recorded rounds: what it has backed, when, whether it led (`${CLAUDE_PLUGIN_ROOT}/references/fit-scoring.md` § The portfolio in Yellowtail). Read-only: rounds are the Yellowtail team's to file | existing firms |
 | `search_people` | dedupe each person by `q` and `linkedinUrl`; `companyId` alone lists everyone at the firm | yes |
 | `domain_search`, `find_email`, `verify_email` | Hunter, through Yellowtail (`enrichment` toolset, the workspace's own key): the firm's people and pattern, one person's address, a check on an address found elsewhere. Spends quota | when the workspace has a key |
 | `file_investor` | `dryRun: true` before the card; `dryRun: false` after approval, with `workspaceId` | yes |
@@ -57,7 +58,14 @@ afterwards (`/pipeline add`).
    0.8 is not, and is mentioned. Ambiguous → a question under **Needs your input**, not a card.
 5. **Research** per research-an-investor.md: pin the firm, **re-search Yellowtail with the domain
    and LinkedIn you found**, then the site, a second source, the people. For an existing firm,
-   `get_company` first and research only what is empty or looks wrong.
+   `get_company` and `list_portfolio` first and research only what is empty or looks wrong.
+   **The portfolio is evidence.** What the firm has actually backed (its startups' industries and
+   geographies, round types, dates, `led`) supports a sector, stage or geography tag and the
+   `leads_rounds` field as well as its own words do: cite it ("led 4 seed rounds since 2025
+   (Yellowtail portfolio)"). Where it contradicts the thesis page ("says pre-seed, every round on
+   file is Series A"), say so on the card rather than picking one. Recent deals you find on the web
+   that the portfolio lacks go in the profile note with their sources; the Yellowtail team files
+   rounds, never this skill. An empty portfolio is not yet filled, not a firm with no deals.
 6. **People.** Two to five decision-makers for the project's stage and sector, as `/investors contacts`
    does (see its SKILL.md for ranking). `search_people` with `companyId` first: people already there
    are `(existing)`, and only a new contact detail or title is proposed for them. **Run the contact
@@ -156,6 +164,7 @@ Hunter: 3 lookups (1 domain search, 2 verifications) on Atlas Advisory's key.
 
 ## What comes next
 
+`/investors find alongside <firm>` for the firms that co-invest with it (the full account).
 `/pipeline add` for the firms just filed (if they came from `/investors find`, name the rows):
 this is where a round comes in, never before. `/lists add` to track their people,
 `/investors brief` before a first meeting.

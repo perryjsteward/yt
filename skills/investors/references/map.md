@@ -19,6 +19,8 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` first.
 | `search_people` | `companyId` (everyone at the firm); `q` / `linkedinUrl` / `email` for people found elsewhere | yes |
 | `search_signals` | `companyId` and per `personId`: who has said what lately | yes |
 | `list_project_notes` | `q` = the firm's or a partner's name: what was heard in meetings | yes |
+| `list_portfolio` | `companyId` (`leadOnly: true` for the ones it led): who the firm backed and when, so portfolio founders can be matched as paths in | yes |
+| `list_co_investors` | `companyId`: firms that back the same startups (`sameRounds`, `leadRounds`, `lastTogetherOn`); a backer of the client or a firm on the round among them is a path in. Full account only (`upgrade_required` → leave it out, say so once) | optional |
 | `list_history` | `{ entityType: "person", verb: "company_changed", workspaceId }`: people who moved to or from this firm | optional |
 | Email (Gmail `search_threads`, `get_thread`) | Per person: last exchange, who replied | optional |
 | Calendar (Google Calendar `search_events`) | Who has actually attended a meeting | optional |
@@ -48,8 +50,11 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` first.
    30 days); the partner who covers the sector never met; a contact who has gone quiet.
 6. **Paths in**, for each missing person, best first, each with its evidence:
    - someone at the firm we already know well (the associate who can bring the partner in);
-   - a founder the firm backed whom the client or advisor knows (portfolio from research, matched
-     with `search_people` and the user's email);
+   - a founder the firm backed whom the client or advisor knows (the portfolio from
+     `list_portfolio`, then research, matched with `search_people` and the user's email);
+   - an investor that co-invests with the firm and already knows the client: an existing backer or
+     a firm on the round in its `list_co_investors` ("Kiln and Northwind were in 2 rounds together,
+     last Jun 2026"), which can introduce the partner who sat on those deals;
    - someone in Yellowtail who used to work there or moved from there (`list_history`
      `company_changed`, or a person's history on file);
    - a project note or signal that names a connection;

@@ -34,6 +34,10 @@ needs). Worked examples: `${CLAUDE_PLUGIN_ROOT}/references/examples-investors.md
   whenever the user says not to save anything.
 - Free-text criteria narrow the run ("leads only", "no CVCs", "UK only", "family offices"). Say how
   you applied each one; one you couldn't apply is said, not dropped.
+- **"alongside <firm>"** ("who invests alongside Northwind", "firms that co-invest with our lead",
+  "co-investors of the Tier 1 list"): the run also takes candidates from that firm's (or each listed
+  firm's) co-investors (step 4.4), and the header names it. Everything is still scored on fit; a
+  co-investor that doesn't fit the round is not on the shortlist because it co-invests.
 
 ## Tools
 
@@ -49,6 +53,8 @@ needs). Worked examples: `${CLAUDE_PLUGIN_ROOT}/references/examples-investors.md
 | `list_companies` | investors in the project's slice, filtered by interest tags | unless `--web-only` |
 | `search_signals` | recent signals matching the interests | unless `--web-only` |
 | `get_company` | full record + people + recent signals for the top candidates | for the shortlist |
+| `list_portfolio` | what each top candidate has actually backed: startups with their tags, rounds, dates, whether it led (fit-scoring.md § The portfolio in Yellowtail) | for the shortlist |
+| `list_co_investors` | firms that co-invest with a lead or with firms already on the project's lists and rounds (step 4.4). The full account only: `upgrade_required` otherwise | for "alongside", and the co-investor line |
 | `search_companies` | is a web find already in Yellowtail? (`q`, `domain`, `linkedinUrl`, `kind`); each match has `score` and `reasons[]` | for every web find |
 | `get_company_kind` | the investor fields' keys and options, to read `attributes` | once |
 | Web search / fetch | firms not in Yellowtail, and evidence of recent activity | unless `--yellowtail-only` |
@@ -118,13 +124,29 @@ and a web find with the same name or domain does too. This is what makes a top-u
    firm with a positive recent signal moves up; a **negative** tag on the project's stage or sector
    is a blocker (fit-scoring.md). A firm that appears only through a signal joins the candidates.
 3. **Prefilter** on what the list rows carry (tags by kind, attributes): drop clear blockers, keep
-   the best ~2× count. `get_company` on those for people, full tags and its five latest signals.
-   Score each (fit-scoring.md § Evidence, not tag overlap): read the description, the
-   `notable_investments` and the latest signals before the tags. For each firm write down its
-   **last known deal date** (the newest dated deal signal, portfolio announcement or press item):
+   the best ~2× count. `get_company` on those for people, full tags and its five latest signals,
+   and `list_portfolio` for what it has backed. Score each (fit-scoring.md § Evidence, not tag
+   overlap): read the portfolio, the description, the `notable_investments` and the latest signals
+   before the tags. The portfolio is the best evidence Yellowtail holds of what a firm backs: its
+   startups' industries and geographies, the round types, how recent, and whether it led. Cite it
+   as a count with examples ("led 3 UK climate-software seeds since Jan 2025: Gridly, Ampwise,
+   Coldline"). An empty portfolio is unknown, never inactive (fit-scoring.md). For each firm write down its
+   **last known deal date** (the newest recorded round in its Yellowtail portfolio, dated deal signal, portfolio announcement or press item):
    more than 18 months ago → **may be inactive**. And check its portfolio against the competitors
-   from step 1.4: a direct competitor → ⚠ **portfolio conflict**, a blocker unless the user says
-   otherwise; an adjacent company → a line on the row.
+   from step 1.4 (the Yellowtail portfolio's startups too): a direct competitor → ⚠ **portfolio
+   conflict**, a blocker unless the user says otherwise; an adjacent company → a line on the row.
+4. **Co-investors.** Who syndicates with whom is a reason to look, and a path in. Run
+   `list_co_investors { companyId }` for:
+   - the firm named in **"alongside <firm>"**, or each firm on the named list;
+   - otherwise, the leads already being worked (open deals on the round whose firm `leads_rounds`,
+     or the deal the user calls the lead), at most three.
+   Its rows are ranked by `sharedCompanies`, with `sameRounds` (the very same round, the stronger
+   tie), `leadRounds` and `lastTogetherOn`. Add the ones in the project's slice that aren't already
+   candidates, and score them all on fit like any other. On a row that fits, the tie is one
+   evidence line: "co-invests with Lantern Ventures (on your round): 4 shared companies, 2 same
+   rounds, last Jun 2026". A firm whose co-investors include one already on the round gets that line too,
+   since it is a likely syndicate partner and a warm path. `upgrade_required` → one line in the
+   header ("Co-investors are part of the full account; not used") and the run carries on without.
 
 ### 5. The web
 
@@ -214,7 +236,8 @@ Display: inline — `show_shortlist` with every row, grouped as below, `actions`
 ```
 **Investors for Voltframe — Seed 2026 ($2M)** · 20 ranked: 13 in Yellowtail, 7 new
 Interests: Seed · Climate Tech · Grid management · United Kingdom
-Searched: Yellowtail (148 firms in scope, 31 signals since 11 Jun) · web (14 queries)
+Searched: Yellowtail (148 firms in scope, 31 signals since 11 Jun, portfolios of the top 40,
+co-investors of Lantern Ventures, your lead) · web (14 queries)
 Added to Yellowtail: 6 of the 7 new firms (unreviewed, no people yet) · 1 not filed (row 9)
 Not scored: lead appetite (the round doesn't say whether it has a lead)
 
@@ -222,7 +245,7 @@ Not scored: lead appetite (the round doesn't say whether it has a lead)
 1. **Northwind Capital** · in Yellowtail
    Leads UK seed climate; $250K–$1M cheques fit as lead
    · Signal 2 Oct 2026: "now leading pre-seed climate in UK + Nordics"
-   · Led Gridly seed, Jun 2026 (northwind.vc/portfolio)
+   · Portfolio (Yellowtail): led 3 UK climate-software seeds since Jan 2025, latest Gridly, Jun 2026
    Contact in Yellowtail: Sarah Lee, Partner
 2. **Kiln Climate** · in Yellowtail · **just added**
    Seed fund for UK energy software; Fund I £40M closed Feb 2026 (kiln.vc/news)
@@ -230,6 +253,9 @@ Not scored: lead appetite (the round doesn't say whether it has a lead)
    No contacts yet
 
 ### Good
+6. **Ashgrove Ventures** · in Yellowtail
+   Follows UK climate seed rounds; £100K–£400K cheques
+   · Co-invests with Lantern Ventures (on your round): 4 shared companies, 2 same rounds, last Jun 2026
 …
 ### Possible
 14. **Brightwater Ventures** · in Yellowtail · ⚠ may be inactive
@@ -251,7 +277,7 @@ Not scored: lead appetite (the round doesn't say whether it has a lead)
 
 ---
 
-Reply with any of: `add 1 2 to pipeline` · `add 1 4 to list <name>` · `contacts 2` · `create 9` · `brief 1` · `more`
+Reply with any of: `add 1 2 to pipeline` · `add 1 4 to list <name>` · `contacts 2` · `create 9` · `brief 1` · `alongside 1` · `more`
 ```
 
 Numbers stay fixed for the rest of the conversation, so "add 3" always means the same firm.
@@ -271,6 +297,7 @@ command shows its own cards and takes its own approval.
 | `create 9` | `/investors research` for rows still **new**, as one batch (≤5 cards per round), passing on what you already read. Offer `add … to pipeline` once they are filed. An in-Yellowtail row here, **just added** ones included, means "enrich" (full profile, people, new tags) and goes the same way |
 | `brief 1` | `/investors brief` for that firm |
 | `contacts 2` | `/investors contacts` for that firm |
+| `alongside 1` | the firms that co-invest with row 1 (`list_co_investors`), scored on fit and added to the shortlist with numbers continued; rows already shown keep theirs. Full account only |
 | `more` | the next `count` from the same run, same numbering continued |
 
 ## What comes next

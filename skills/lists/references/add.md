@@ -19,6 +19,9 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/house-rules.md` first.
 | `search_companies`, `get_company` | Resolve a firm (`q`, `domain`, `linkedinUrl`); its people and tags | yes |
 | `get_project`, `list_tags` | The project's interests (tag ids) and their names, for picking people by sector | yes, for firms |
 | `create_list` | A list that does not exist yet: `{ projectId, list: { name, description? } }` | on approval, when the list is new |
+| `list_co_investors` | Co-investors of the firms on the list, for "add the firms that co-invest with these" (below). Full account only | when asked or offered |
+| `list_portfolio` | What a suggested co-investor has backed, for the one-line reason on its row | with `list_co_investors` |
+| `show_shortlist` | The co-investors, ranked, before any card | with `list_co_investors` |
 | `add_to_list` | One entry: `{ listId, entry: { personId, notes? } }`. `listId` must be a real id from `list_lists` or `create_list`, never a name | yes, on approval |
 
 There is no remove tool on a customer connection, so a wrong entry stays until someone takes it off
@@ -72,6 +75,28 @@ in the app. That is why every entry is on a card first.
    that fails, stop and say why; nothing has been added. Then one `add_to_list` per approved person
    with that `listId`. If one fails, say why and carry on with the rest.
 
+## Co-investors of the list
+
+"Add the firms that co-invest with the ones on this list", "who invests alongside our Tier 1",
+or the offer at the end of an add. It suggests firms; it adds nothing until they go through the
+cards above.
+
+1. `get_list` → the firms on it. `list_co_investors { companyId }` for each (the ten best-placed
+   firms when there are more; say so). `upgrade_required` → "Co-investors are part of the full
+   account" and stop here; nothing else changes.
+2. **Merge** by firm: how many of the list's firms each co-invests with, the total `sharedCompanies`
+   and `sameRounds`, and the newest `lastTogetherOn`. Drop firms already on the list and firms
+   outside the project's interests (a firm `get_company` can't show the project).
+3. **Rank** by how many of the list's firms it co-invests with, then `sameRounds`, then how recent.
+   Read `list_portfolio` for the top ones and say in one line whether what they back fits the
+   project (`${CLAUDE_PLUGIN_ROOT}/references/fit-scoring.md` § The portfolio in Yellowtail):
+   co-investment is a reason to look, not fit, and a firm whose portfolio misses the project's
+   stage or sector is shown under Ruled out with why.
+4. **Show** them with `show_shortlist` (house rules §10; `${CLAUDE_PLUGIN_ROOT}/references/display.md`
+   §2), each row with its tie as evidence: "co-invests with Northwind and Kiln: 6 shared
+   companies, 3 same rounds, last Jun 2026". Reply `add 1 3 4` → the people at those firms, on the
+   cards above, through steps 5–9.
+
 ## Card
 
 One card per firm (or per person with no firm). People are lines on it, so `2: not Erik` drops one.
@@ -114,6 +139,8 @@ the top. Then anything that failed, with the reason, and the firms still waiting
 
 ## What comes next
 
+- "Add the firms that co-invest with the ones on this list?" (§ Co-investors of the list; the full
+  account), once the list has firms.
 - `/investors contacts <firm>` for every firm under **Needs contacts**, then this skill again.
 - `/pipeline add` to put the list's firms on a round as deals (a whole list imports at once).
 - `/investors brief <firm>` before reaching out to anyone on it.

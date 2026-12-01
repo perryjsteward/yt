@@ -71,7 +71,7 @@ meetings; the rest add breadth.
 
 | Command | Does |
 | --- | --- |
-| **`/investors find`** | Ranked shortlist for this round on evidence (recent deals, portfolio, thesis), inactive firms and portfolio conflicts flagged, firms already on your pipelines or lists left out (so `/investors find 5` tops up a running round); no pipeline needed; `--snapshot` for exactly 20 |
+| **`/investors find`** | Ranked shortlist for this round on evidence (recent deals, the firm's recorded portfolio, thesis), `alongside <firm>` for the firms that co-invest with a lead, inactive firms and portfolio conflicts flagged, firms already on your pipelines or lists left out (so `/investors find 5` tops up a running round); no pipeline needed; `--snapshot` for exactly 20 |
 | `/investors prospect` | Firms Yellowtail is missing for a segment, proposed for filing |
 | **`/investors research`** | Deep research on a firm, filed to Yellowtail's shared investor catalog for your workspace; no round needed |
 | **`/investors contacts`** | The partner at a firm most likely to take this round, and the others worth contacting, with sourced contact details (Hunter first when your workspace has a key; never a role inbox) |
